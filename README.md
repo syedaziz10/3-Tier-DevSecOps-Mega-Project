@@ -32,3 +32,21 @@ cd client && npm install && npm start
 ## Deployment notes
 
 EKS cluster provisioning and deployment steps are documented in `eks-steps.md`. Secrets are expected from the cluster/CI credential store — none are committed to this repository.
+
+
+## Architecture diagram
+
+```mermaid
+flowchart TB
+    U[User] --> I[Ingress on EKS]
+    I --> C[React client]
+    C --> A[Node.js API]
+    A --> DB[(MySQL)]
+    J[Jenkins CI] --> S[SonarQube gate]
+    S --> T[Trivy image scan]
+    T --> R[Registry]
+    R --> G[ArgoCD sync]
+    G --> I
+    I --> P[Prometheus]
+    P --> GF[Grafana]
+```
