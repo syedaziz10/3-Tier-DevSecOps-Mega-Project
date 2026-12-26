@@ -1,31 +1,34 @@
-# 3-Tier DevSecOps Project
+# Three-Tier Application on Kubernetes
 
-This repository contains a simple Node.js API and a React client used for a user management demo. Follow the steps below to get the project running locally.
+A three-tier web application — React client, Node.js API, MySQL — packaged with Docker and delivered to Amazon EKS through a Jenkins pipeline with security gates and GitOps deployment.
 
-## Setup
+## Architecture
 
-1. Install Node.js (version 18 or later is recommended).
-2. Install dependencies for both the API and client:
+- **Client** (`client/`) — React front end
+- **API** (`api/`) — Node.js service
+- **Data** (`mysql-init/`) — MySQL schema initialization
+- **Production manifests** (`k8s-prod/`) — Kubernetes Deployments, Services, and Ingress for EKS
+- **Monitoring** (`Monitoring/`) — Prometheus and Grafana configuration
 
-   ```bash
-   cd api && npm install
-   cd ../client && npm install
-   ```
+## Delivery pipeline
 
-3. Start the API server:
+`Jenkinsfile_CICD` runs the delivery flow: checkout, SonarQube analysis with quality gate, Docker image build, Trivy image scan, push to registry, and manifest update for ArgoCD to sync. Pipeline notifications go to Slack (`Jenkinsfile-slack_notifications`).
 
-   ```bash
-   cd api
-   npm start
-   ```
+The point of the setup is the gate placement: code quality and image vulnerabilities are checked before an artifact is promoted, and what runs in the cluster is reconciled from Git rather than pushed imperatively.
 
-4. In a separate terminal, start the React client:
+## Running locally
 
-   ```bash
-   cd client
-   npm start
-   ```
+```bash
+docker compose up --build
+```
 
-5. Open `http://localhost:3000` in your browser to use the application.
+Or run the tiers directly (Node.js 18+):
 
-The client now displays an animated banner welcoming you to **DevOps Shack**.
+```bash
+cd api && npm install && npm start
+cd client && npm install && npm start
+```
+
+## Deployment notes
+
+EKS cluster provisioning and deployment steps are documented in `eks-steps.md`. Secrets are expected from the cluster/CI credential store — none are committed to this repository.
